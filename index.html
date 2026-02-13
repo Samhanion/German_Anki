@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Learn German prepositions and cases with spaced repetition flashcards" />
+  <meta name="theme-color" content="#bb86fc" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="apple-touch-icon" href="/icons/icon-192.png" />
+  <title>German Prepositions - SRS Flashcards</title>
+  <script>
+    // Register service worker
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js')
+          .then(reg => console.log('SW registered:', reg.scope))
+          .catch(err => console.error('SW registration failed:', err));
+      });
+    }
+  </script>
+</head>
+
+<body>
+  <header>
+    <h1>German Prepositions</h1>
+    <p class="subtitle">Complete Vocabulary Set</p>
+    <div class="header-buttons">
+      <button class="btn-header-icon" id="btn-open-analysis" title="View Analysis">
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+          stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 3v18h18" />
+          <path d="m19 9-5 5-4-4-3 3" />
+        </svg>
+      </button>
+      <button class="btn-header-icon" id="btn-open-settings" title="Keyboard Settings">
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+          stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path
+            d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z" />
+          <circle cx="12" cy="12" r="3" />
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <!-- DASHBOARD VIEW -->
+    <section id="dashboard-view" class="view-section active fade-in">
+      <div class="category-grid" id="category-list">
+        <!-- Categories injected by JS -->
+      </div>
+      <div style="margin-top: 30px; text-align: center;">
+        <button class="btn-large" id="btn-all-due">Review All Due Cards</button>
+        <button class="btn-secondary" id="btn-random-mode">
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+            style="vertical-align: -2px; margin-right: 6px;">
+            <rect x="2" y="2" width="5" height="5" rx="1" />
+            <rect x="17" y="2" width="5" height="5" rx="1" />
+            <rect x="2" y="17" width="5" height="5" rx="1" />
+            <rect x="17" y="17" width="5" height="5" rx="1" />
+            <rect x="9.5" y="9.5" width="5" height="5" rx="1" />
+          </svg>
+          Random Mix Mode
+        </button>
+
+        <!-- Dashboard Options -->
+        <div class="dashboard-options">
+          <label class="checkbox-label-row"
+            title="Do not show cards that have never been successfully reviewed (Interval 0)">
+            <input type="checkbox" id="chk-exclude-new">
+            Exclude new cards (unseen)
+          </label>
+        </div>
+
+        <p style="margin-top: 10px; font-size: 0.8rem; color: var(--text-secondary);">
+          Total Due Cards: <span id="global-due-count">0</span>
+        </p>
+      </div>
+    </section>
+
+    <!-- RANDOM MODE MODAL -->
+    <div id="random-modal" class="modal-overlay">
+      <div class="modal-content">
+        <div class="modal-header">
+          <div class="modal-title">Select Categories</div>
+          <button class="btn-close-modal" id="btn-close-random-modal">&times;</button>
+        </div>
+        <div class="modal-body">
+          <!-- Study All Cards Toggle -->
+          <div class="toggle-container">
+            <input type="checkbox" id="chk-study-all-cards" class="toggle-checkbox">
+            <label for="chk-study-all-cards" class="toggle-label">Include ALL cards (ignore due dates)</label>
+          </div>
+          <!-- Quick Select Controls -->
+          <div class="modal-controls">
+            <button type="button" id="btn-select-all" class="btn-text-link">Select All</button>
+            <button type="button" id="btn-deselect-all" class="btn-text-link deselect">Deselect All</button>
+          </div>
+          <div id="random-category-list" class="category-checkbox-group">
+            <!-- Checkboxes injected by JS -->
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button class="modal-btn btn-cancel-random" id="btn-cancel-random">Cancel</button>
+          <button class="modal-btn btn-start-random" id="btn-start-random-session">Start Mix Session</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- SETTINGS MODAL -->
+    <div id="settings-modal" class="modal-overlay">
+      <div class="modal-content">
+        <div class="modal-header">
+          <div class="modal-title">Keyboard Settings</div>
+          <button class="btn-close-modal" id="btn-close-settings-modal">&times;</button>
+        </div>
+        <div class="modal-body">
+          <div style="margin-bottom: 15px; color: #aaa; font-size: 0.9rem;">
+            Press Enter to check answer. Press Enter again to choose Good.<br>
+            Customize shortcuts below:
+          </div>
+
+          <div class="settings-row">
+            <div>
+              <div class="settings-label" style="color:var(--error-color); font-weight:bold;">Again</div>
+              <div class="settings-label" style="font-size:0.8rem; color:#666;">(Rating 1)</div>
+            </div>
+            <div style="display:flex; gap:10px; align-items:center;">
+              <span class="key-badge" id="key-badge-again">1</span>
+              <button class="btn-change-key" id="btn-change-again" type="button">Change</button>
+            </div>
+          </div>
+
+          <div class="settings-row">
+            <div>
+              <div class="settings-label" style="color:var(--secondary-color); font-weight:bold;">Good</div>
+              <div class="settings-label" style="font-size:0.8rem; color:#666;">(Rating 3)</div>
+            </div>
+            <div style="display:flex; gap:10px; align-items:center;">
+              <span class="key-badge" id="key-badge-good">2</span>
+              <button class="btn-change-key" id="btn-change-good" type="button">Change</button>
+            </div>
+          </div>
+
+          <div class="settings-row">
+            <div>
+              <div class="settings-label" style="color:var(--primary-color); font-weight:bold;">Easy</div>
+              <div class="settings-label" style="font-size:0.8rem; color:#666;">(Rating 4)</div>
+            </div>
+            <div style="display:flex; gap:10px; align-items:center;">
+              <span class="key-badge" id="key-badge-easy">3</span>
+              <button class="btn-change-key" id="btn-change-easy" type="button">Change</button>
+            </div>
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button class="modal-btn btn-start-random" id="btn-save-settings"
+            style="background-color:var(--primary-color)">Done</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ANALYSIS VIEW -->
+    <section id="analysis-view" class="view-section fade-in">
+      <a class="back-link" id="back-to-dashboard-analysis">← Back to Dashboard</a>
+      <h2 class="section-heading">
+        <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none"
+          stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+          style="vertical-align: -4px; margin-right: 8px;">
+          <path d="M3 3v18h18" />
+          <path d="m19 9-5 5-4-4-3 3" />
+        </svg>
+        Learning Analysis
+      </h2>
+
+      <!-- Summary Stats Cards -->
+      <div class="analysis-stats-grid">
+        <div class="stat-card">
+          <div class="stat-value" id="stat-cards-studied">0</div>
+          <div class="stat-label">Cards Studied</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value" id="stat-accuracy">0%</div>
+          <div class="stat-label">Accuracy</div>
+        </div>
+        <div class="stat-card stat-card-warning">
+          <div class="stat-value" id="stat-struggling">0</div>
+          <div class="stat-label">Struggling</div>
+        </div>
+        <div class="stat-card stat-card-success">
+          <div class="stat-value" id="stat-mastered">0</div>
+          <div class="stat-label">Mastered</div>
+        </div>
+      </div>
+
+      <!-- Struggling Words -->
+      <div class="analysis-section">
+        <h3 class="analysis-section-title">
+          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+            style="vertical-align: -3px; margin-right: 6px; color: var(--error-color);">
+            <path
+              d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z" />
+          </svg>
+          Words You Struggle With
+        </h3>
+        <div id="struggling-words-content">
+          <!-- Table injected by JS -->
+        </div>
+      </div>
+
+      <!-- Category Difficulty -->
+      <div class="analysis-section">
+        <h3 class="analysis-section-title">
+          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+            style="vertical-align: -3px; margin-right: 6px; color: var(--secondary-color);">
+            <path
+              d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2" />
+          </svg>
+          Category Difficulty
+        </h3>
+        <div id="category-difficulty-content">
+          <!-- Table injected by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- LIST VIEW -->
+    <section id="list-view" class="view-section fade-in">
+      <a class="back-link" id="back-to-dashboard-list">← Back to Dashboard</a>
+      <h2 id="list-category-title" style="margin-bottom: 20px; color: var(--primary-color);">Category Name</h2>
+      <div id="list-content">
+        <!-- Table injected here -->
+      </div>
+    </section>
+
+    <!-- STUDY VIEW -->
+    <section id="study-view" class="view-section">
+      <a class="back-link" id="back-to-dashboard">← Back to Dashboard</a>
+
+      <!-- SESSION PROGRESS -->
+      <div id="session-progress-container">
+        <div class="session-stats-text">
+          <span id="session-progress-text">0 / 0 Cards</span>
+          <span id="session-remaining-text">0 Remaining</span>
+        </div>
+        <div class="session-progress-track">
+          <div id="session-progress-bar" class="session-progress-fill"></div>
+        </div>
+      </div>
+
+      <div id="study-active" class="fade-in">
+        <div class="flashcard">
+          <div class="card-label" id="card-category-label">Category</div>
+          <div class="card-english" id="card-question">...</div>
+
+          <div class="input-group">
+            <input type="text" id="user-input" placeholder="e.g. warten auf Akk" autocomplete="off">
+          </div>
+
+          <div class="feedback-area">
+            <div id="feedback-message" class="feedback-msg"></div>
+          </div>
+
+          <div id="solution-display" class="solution-reveal">
+            <!-- Solution injected here -->
+          </div>
+
+          <button class="btn-large" id="btn-submit"
+            style="margin-top: 10px; width: auto; padding: 10px 30px;">Check</button>
+
+          <div class="rating-buttons" id="rating-controls">
+            <button class="btn-rate btn-again" data-rating="1">
+              Again
+              <span class="shortcut-hint">[<span class="key-ref-again">1</span>]</span>
+            </button>
+            <button class="btn-rate btn-good" data-rating="3">
+              Good
+              <span class="shortcut-hint">[<span class="key-ref-good">2</span>]</span>
+            </button>
+            <button class="btn-rate btn-easy" data-rating="4">
+              Easy
+              <span class="shortcut-hint">[<span class="key-ref-easy">3</span>]</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div id="study-empty" class="empty-state" style="display: none;">
+        <h2>Session Complete!</h2>
+        <p>You have reviewed all due cards.</p>
+        <button class="btn-large" id="btn-finish-session">Back to Dashboard</button>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+
+</html>
